@@ -1,0 +1,135 @@
+{
+  "Tables": [
+    {
+      "Name": "Students",
+      "Fields": [
+        {
+          "Name": "id",
+          "Type": "integer"
+        },
+        {
+          "Name": "name",
+          "Type": "string"
+        },
+        {
+          "Name": "age",
+          "Type": "integer"
+        },
+        {
+          "Name": "grade",
+          "Type": "real"
+        },
+        {
+          "Name": "group",
+          "Type": "char"
+        },
+        {
+          "Name": "file",
+          "Type": "textfile"
+        }
+      ],
+      "Rows": [
+        {
+          "Values": [
+            "1",
+            "Andrii",
+            "20",
+            "12,5",
+            "A",
+            "notes.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Students2024",
+      "Fields": [
+        {
+          "Name": "id",
+          "Type": "integer"
+        },
+        {
+          "Name": "name",
+          "Type": "string"
+        },
+        {
+          "Name": "age",
+          "Type": "integer"
+        },
+        {
+          "Name": "grade",
+          "Type": "real"
+        },
+        {
+          "Name": "group",
+          "Type": "char"
+        },
+        {
+          "Name": "file",
+          "Type": "textfile"
+        }
+      ],
+      "Rows": []
+    },
+    {
+      "Name": "Students_union_Students2024",
+      "Fields": [
+        {
+          "Name": "id",
+          "Type": "integer"
+        },
+        {
+          "Name": "name",
+          "Type": "string"
+        },
+        {
+          "Name": "age",
+          "Type": "integer"
+        },
+        {
+          "Name": "grade",
+          "Type": "real"
+        },
+        {
+          "Name": "group",
+          "Type": "char"
+        },
+        {
+          "Name": "file",
+          "Type": "textfile"
+        }
+      ],
+      "Rows": []
+    },
+    {
+      "Name": "Students2024_union_Students_union_Students2024",
+      "Fields": [
+        {
+          "Name": "id",
+          "Type": "integer"
+        },
+        {
+          "Name": "name",
+          "Type": "string"
+        },
+        {
+          "Name": "age",
+          "Type": "integer"
+        },
+        {
+          "Name": "grade",
+          "Type": "real"
+        },
+        {
+          "Name": "group",
+          "Type": "char"
+        },
+        {
+          "Name": "file",
+          "Type": "textfile"
+        }
+      ],
+      "Rows": []
+    }
+  ]
+}

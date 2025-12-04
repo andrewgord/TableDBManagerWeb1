@@ -1,0 +1,240 @@
+﻿@page
+@model TableDBManagerWeb.Pages.IndexModel
+@{
+    ViewData["Title"] = "Tables";
+}
+
+<!-- Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.Err))
+{
+    <div class="alert alert-danger">@Model.Err</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.Msg))
+{
+    <div class="alert alert-success">@Model.Msg</div>
+}
+
+<!-- Quick start -->
+<div class="alert alert-info">
+    <b>Як користуватись (3 кроки):</b>
+    <ol class="mb-0">
+        <li>Створи таблицю: введи <i>Name</i> і <i>Fields</i> у форматі <code>name:type;name:type</code>.</li>
+        <li>Клікни таблицю в списку зліва, щоб її відкрити.</li>
+        <li>Додай або відредагуй рядок: заповни поля нижче таблиці та натисни <b>Add Row</b> або <b>Edit</b>.</li>
+    </ol>
+</div>
+
+<div class="row g-3">
+    <!-- List -->
+    <div class="col-12 col-lg-3">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">listTables</div>
+            <div class="card-body p-2">
+                @if (!Model.Tables.Any())
+                {
+                    <div class="text-secondary small">No tables yet</div>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var t in Model.Tables)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <form method="post" asp-page-handler="Select" class="m-0">
+                                    <input type="hidden" name="selected" value="@t.Name" />
+                                    <button class="btn btn-link p-0">@t.Name</button>
+                                </form>
+                                <form method="post" asp-page-handler="Delete" class="m-0">
+                                    <input type="hidden" name="name" value="@t.Name" />
+                                    <button class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Main pane -->
+    <div class="col-12 col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <div class="fw-semibold">Table view</div>
+                <div class="d-flex gap-2">
+                    <form method="post" asp-page-handler="Load" class="m-0">
+                        <button class="btn btn-outline-secondary btn-sm">Load</button>
+                    </form>
+                    <form method="post" asp-page-handler="Save" class="m-0">
+                        <button class="btn btn-primary btn-sm">Save</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <!-- Create -->
+                    <div class="col-12 col-xl-6">
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold mb-2">Create</div>
+                            <form method="post" asp-page-handler="CreateTable" class="row g-2">
+                                <div class="col-12">
+                                    <label class="form-label">Name</label>
+                                    <input class="form-control" name="NewTableName" placeholder="Products" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Fields (name:type;...)</label>
+                                    <input class="form-control" name="FieldsSpec"
+                                           placeholder="id:integer;price:real;tag:string;file:textFile;range:integerInvl" />
+                                    <div class="form-text">Allowed: integer, real, char, string, textFile, integerInvl</div>
+                                </div>
+                                <div class="col-12">
+                                    <button class="btn btn-success">Create</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Union -->
+                    <div class="col-12 col-xl-6">
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold mb-2">Union</div>
+                            <form method="post" asp-page-handler="Union" class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label">A</label>
+                                    <select name="UnionA" class="form-select" @(Model.Tables.Count < 2 ? "disabled" : "")>
+                                        @foreach (var t in Model.Tables)
+                                        {
+                                            <option>@t.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">B</label>
+                                    <select name="UnionB" class="form-select" @(Model.Tables.Count < 2 ? "disabled" : "")>
+                                        @foreach (var t in Model.Tables)
+                                        {
+                                            <option>@t.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button class="btn btn-warning" @(Model.Tables.Count < 2 ? "disabled" : "")>Union</button>
+                                    @if (Model.Tables.Count < 2)
+                                    {
+                                        <div class="form-text">Потрібно мінімум 2 таблиці.</div>
+                                    }
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current table view -->
+                @if (Model.CurrentTable is null)
+                {
+                    <div class="text-secondary fst-italic">Select table on the left…</div>
+                }
+                else
+                {
+                    <div class="mb-2">
+                        <span class="badge text-bg-primary fs-6">@Model.CurrentTable.Name</span>
+                    </div>
+                    <div class="mb-2 small">
+                        <span class="fw-semibold">Fields: </span>
+                        @for (int i = 0; i < Model.CurrentTable.Fields.Count; i++)
+                        {
+                            var f = Model.CurrentTable.Fields[i];
+                            <span>@f.Name (@f.Type)@(i < Model.CurrentTable.Fields.Count - 1 ? ", " : "")</span>
+                        }
+                    </div>
+
+                    <!-- Table with Edit buttons -->
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover table-sm align-middle" style="table-layout:fixed;word-break:break-word;">
+                            <thead class="table-light">
+                                <tr>
+                                    @foreach (var f in Model.CurrentTable.Fields)
+                                    {
+                                        <th>@f.Name<br /><small class="text-secondary">@f.Type</small></th>
+                                    }
+                                    <th style="width:120px">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int ri = 0; ri < Model.CurrentTable.Rows.Count; ri++)
+                                {
+                                    var r = Model.CurrentTable.Rows[ri];
+                                    <tr>
+                                        @foreach (var v in r.Values)
+                                        {
+                                            <td>@v</td>
+                                        }
+                                        <td>
+                                            <form method="post" asp-page-handler="StartEdit" class="d-inline">
+                                                <input type="hidden" name="row" value="@ri" />
+                                                <button class="btn btn-outline-primary btn-sm">Edit</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add Row -->
+                    <form method="post" asp-page-handler="AddRowFielded" class="row g-2 mt-2">
+                        @foreach (var f in Model.CurrentTable.Fields)
+                        {
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <label class="form-label">@f.Name <small class="text-secondary">(@f.Type)</small></label>
+                                @{
+                                    var ph = f.Type switch
+                                    {
+                                        "integer" => "e.g. 5",
+                                        "real" => "e.g. 12.5",
+                                        "char" => "e.g. a",
+                                        "string" => "e.g. hello",
+                                        "textFile" => "e.g. notes.txt",
+                                        "integerInvl" => "e.g. [1,10]",
+                                        _ => ""
+                                    };
+                                }
+                                <input name="Field_@f.Name" class="form-control" placeholder="@ph" />
+                            </div>
+                        }
+                        <div class="col-12">
+                            <button class="btn btn-primary">Add Row</button>
+                        </div>
+                    </form>
+
+                    <!-- Edit Row Form -->
+                    @if (Model.EditIndex != null && Model.CurrentTable != null && Model.EditValues != null)
+                    {
+                        <div class="border rounded p-3 mt-3 bg-light">
+                            <div class="fw-semibold mb-2">Edit Row #@Model.EditIndex</div>
+                            <form method="post" asp-page-handler="SaveEdit" class="row g-2">
+                                <input type="hidden" name="EditIndex" value="@Model.EditIndex" />
+                                @for (int i = 0; i < Model.CurrentTable.Fields.Count; i++)
+                                {
+                                    var f = Model.CurrentTable.Fields[i];
+                                    var val = (i < Model.EditValues.Count ? Model.EditValues[i] : "");
+                                    <div class="col-12 col-md-6 col-xl-4">
+                                        <label class="form-label">@f.Name <small class="text-secondary">(@f.Type)</small></label>
+                                        <input class="form-control" name="EditValues[@i]" value="@val" />
+                                    </div>
+                                }
+                                <div class="col-12 d-flex gap-2">
+                                    <button class="btn btn-success">Save</button>
+                                    <form method="post" asp-page-handler="CancelEdit" class="d-inline">
+                                        <button class="btn btn-outline-secondary" type="submit">Cancel</button>
+                                    </form>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
